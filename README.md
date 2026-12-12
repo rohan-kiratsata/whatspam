@@ -22,11 +22,11 @@ Read this before you link an account.
 
 **Third-party services and software.**
 
-| Third party | Used for | What it receives |
-|---|---|---|
-| WhatsApp / Meta | Linked-device connection | The same kind of traffic as any linked device, plus read-only business-name lookups for your existing chats |
-| Google Gemini API | Optional classification, **off by default** | Redacted message text and, if available, the verified business name. Only after you give consent in Settings |
-| npm, Docker Hub, Debian | Downloads while building | Nothing from your inbox |
+| Third party             | Used for                                    | What it receives                                                                                             |
+| ----------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| WhatsApp / Meta         | Linked-device connection                    | The same kind of traffic as any linked device, plus read-only business-name lookups for your existing chats  |
+| Google Gemini API       | Optional classification, **off by default** | Redacted message text and, if available, the verified business name. Only after you give consent in Settings |
+| npm, Docker Hub, Debian | Downloads while building                    | Nothing from your inbox                                                                                      |
 
 If you enable Gemini, Google's API terms and pricing apply to you. Google's pricing page says free-tier content may be used to improve its products, so use a paid-tier key if that matters to you. Redaction is pattern-based and can miss personal details. Dependencies such as Baileys, Express, React and `@google/genai` are covered by their own licences.
 
@@ -163,21 +163,21 @@ The volume name starts with the project folder name. If your folder is not calle
 
 1. **Connect** with the QR code. The header shows the connection state, and a blue banner shows history-sync progress.
 2. Wait for the sync banner to finish. WhatsApp sends recent history for your chats. Set `SYNC_FULL_HISTORY=true` to request more (uses more memory).
-3. **Scan Inbox**. Every chat gets classified and you get a review list of proposed cleanups. **Nothing changes until you approve.** Chats with no synced messages are flagged *Incomplete history* and are never proposed.
+3. **Scan Inbox**. Every chat gets classified and you get a review list of proposed cleanups. **Nothing changes until you approve.** Chats with no synced messages are flagged _Incomplete history_ and are never proposed.
 4. Select chats (individually or all), then click **Archive selected**. The review window shows succeeded / failed / skipped per chat. The **Activity log** keeps the full history.
-5. **Live-test first** (see below), then switch the header mode to **Auto Archive**. From then on, newly received promotional messages are archived automatically. Messages received *before* you enabled automation are never auto-processed.
+5. **Live-test first** (see below), then switch the header mode to **Auto Archive**. From then on, newly received promotional messages are archived automatically. Messages received _before_ you enabled automation are never auto-processed.
 6. **Pause** in the header is the emergency stop for all automatic changes.
 
 ### Live test protocol (do this before enabling automation)
 
 Use a disposable conversation, e.g. a second number or a business you don't care about:
 
-1. From the dashboard, **Archive** that one chat. Check on your phone that it moved to *Archived*.
+1. From the dashboard, **Archive** that one chat. Check on your phone that it moved to _Archived_.
 2. Turn on **Settings → Mute archived promotional chats**, archive the chat again (Restore it first), and check that it shows as muted.
 3. Click **Restore**. The chat should come back to the inbox and be unmuted.
 4. Only then enable **Auto Archive**.
 
-**Permanent deletion** is off by default. It is disabled until you type `DELETE` in Settings, and every manual delete also asks you to type `DELETE`. It uses WhatsApp's *Delete chat* (removes the chat from your account only, never "delete for everyone"). Baileys supports this operation, but it was **not live-tested during development**. Test it on one disposable chat before relying on it, and prefer Archive.
+**Permanent deletion** is off by default. It is disabled until you type `DELETE` in Settings, and every manual delete also asks you to type `DELETE`. It uses WhatsApp's _Delete chat_ (removes the chat from your account only, never "delete for everyone"). Baileys supports this operation, but it was **not live-tested during development**. Test it on one disposable chat before relying on it, and prefer Archive.
 
 ---
 
@@ -186,22 +186,22 @@ Use a disposable conversation, e.g. a second number or a business you don't care
 Pipeline for every incoming message:
 
 1. **Normalize**: extract text and captions only. Media is never downloaded. Status updates, channels and broadcasts are ignored. Phone-number JIDs and the newer **LID** identifiers (`…@lid`) are mapped to one chat through `remoteJidAlt`, `pnJid`/`lidJid` and `lid-mapping.update` events.
-2. **Protection** (local): groups, saved contacts, chats you have replied in, and *Always keep* rules.
+2. **Protection** (local): groups, saved contacts, chats you have replied in, and _Always keep_ rules.
 3. **Transactional detection** (local, takes priority over promotional keywords): OTPs, bank debits/credits, EMI and card-payment dues, orders/deliveries/refunds, insurance, application/KYC status, bookings, and your custom protected keywords.
-4. **Promotional scoring** (local): English, Hindi and Hinglish marketing patterns (discounts, sale events, coupons, pre-approved/instant loans, CTAs like "shop now" / "abhi kharidein", unsubscribe footers, prize bait, business-sender signal, custom keywords). Weak signals alone (one "offer" or a link) only produce *Unknown*.
+4. **Promotional scoring** (local): English, Hindi and Hinglish marketing patterns (discounts, sale events, coupons, pre-approved/instant loans, CTAs like "shop now" / "abhi kharidein", unsubscribe footers, prize bait, business-sender signal, custom keywords). Weak signals alone (one "offer" or a link) only produce _Unknown_.
 5. **Optional AI** (Gemini, see below) for unprotected messages that are not locally transactional.
-6. **Decision engine** (local, chat level): any important message means the chat is preserved, even if it also has promotions. Uncertain chats stay *Unknown* and are never auto-cleaned. Unknown numbers are **not** assumed to be spam.
+6. **Decision engine** (local, chat level): any important message means the chat is preserved, even if it also has promotions. Uncertain chats stay _Unknown_ and are never auto-cleaned. Unknown numbers are **not** assumed to be spam.
 
-| Example | Result |
-|---|---|
-| "Black Friday sale, flat 50% off" | Promotional |
-| "Your credit card payment is overdue. Pay now" | Important |
-| "Get an instant loan. Apply now" | Promotional |
-| "Your loan application is under review" | Important |
-| "Rs 500 debited from A/c XX12… Get 10% cashback!" | Important |
-| "Hi, is this the right number? Got it from Priya" | Unknown |
+| Example                                           | Result      |
+| ------------------------------------------------- | ----------- |
+| "Black Friday sale, flat 50% off"                 | Promotional |
+| "Your credit card payment is overdue. Pay now"    | Important   |
+| "Get an instant loan. Apply now"                  | Promotional |
+| "Your loan application is under review"           | Important   |
+| "Rs 500 debited from A/c XX12… Get 10% cashback!" | Important   |
+| "Hi, is this the right number? Got it from Priya" | Unknown     |
 
-**Sender rules** (Settings → Sender preferences): *Always keep / Always archive promotions / Always review*, matched by number/LID, by business name (e.g. `GIVA`, which works across different numbers), or by message keyword. Name and keyword rules **never** override important-message, contact or group protection, because business names are not proof of identity. A number rule can override contact/replied protection, but never important-message protection.
+**Sender rules** (Settings → Sender preferences): _Always keep / Always archive promotions / Always review_, matched by number/LID, by business name (e.g. `GIVA`, which works across different numbers), or by message keyword. Name and keyword rules **never** override important-message, contact or group protection, because business names are not proof of identity. A number rule can override contact/replied protection, but never important-message protection.
 
 **Automation guards**: only live messages received after automation was enabled; never while paused; never protected or uncertain chats; never chats with important messages; every queued automatic action is re-validated right before it runs.
 
@@ -227,32 +227,32 @@ Off by default. To enable it, set `GEMINI_API_KEY` in `.env` (or paste the key i
 
 ## Operations reference
 
-| Thing | Behavior |
-|---|---|
-| Queue | Persistent in SQLite. One operation at a time (`QUEUE_INTERVAL_MS`). Duplicate pending ops are rejected. Max 3 attempts with backoff. Metadata validation (latest message key/timestamp/participant) happens before every archive/delete. Interrupted ops resume after restart. |
-| Disconnect vs Unlink | *Disconnect* keeps the session (reconnect without QR). *Unlink device* logs out and deletes `auth/`. |
-| Reconnect | Recoverable disconnects retry with exponential backoff (max 60 s). Logged-out sessions are wiped and show "Scan QR again". |
-| Health | `GET /healthz` (unauthenticated): `{ ok, whatsapp, uptime }`. Used by the Docker HEALTHCHECK. |
+| Thing                | Behavior                                                                                                                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Queue                | Persistent in SQLite. One operation at a time (`QUEUE_INTERVAL_MS`). Duplicate pending ops are rejected. Max 3 attempts with backoff. Metadata validation (latest message key/timestamp/participant) happens before every archive/delete. Interrupted ops resume after restart. |
+| Disconnect vs Unlink | _Disconnect_ keeps the session (reconnect without QR). _Unlink device_ logs out and deletes `auth/`.                                                                                                                                                                            |
+| Reconnect            | Recoverable disconnects retry with exponential backoff (max 60 s). Logged-out sessions are wiped and show "Scan QR again".                                                                                                                                                      |
+| Health               | `GET /healthz` (unauthenticated): `{ ok, whatsapp, uptime }`. Used by the Docker HEALTHCHECK.                                                                                                                                                                                   |
 
 ## Troubleshooting
 
-| Problem | What to do |
-|---|---|
+| Problem                                        | What to do                                                                                                                                                                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stuck on **Reconnecting** right after scanning | WhatsApp sometimes drops the connection during the first encryption-key upload (`Failed to upload pre-keys` in the logs). The app retries by itself, at most 60 s apart. Wait a few minutes before scanning again |
-| QR code expired | Click **Connect** for a new one |
-| Asks for a QR code again | The session ended or was unlinked on the phone. Scan again; your settings are kept |
-| Chats show only a phone number | Business names load in batches after connecting. Senders without a verified or profile name keep the number |
-| A message shows no text | It is a photo or sticker without a caption, or WhatsApp hides it on linked devices. Check it on your phone |
-| Gemini reports that a model is not available | Set `GEMINI_MODEL`, or the model in Settings, to one your Google account can use |
-| `better-sqlite3` fails to install or load | Use Node 22 or newer and run `npm ci` again |
-| Port 3080 is in use | Change the **first** 3080 in the port line of `docker-compose.yml`, keeping `127.0.0.1` |
-| Forgot the dashboard password | Change it in `.env`, then run `docker compose up -d` |
+| QR code expired                                | Click **Connect** for a new one                                                                                                                                                                                   |
+| Asks for a QR code again                       | The session ended or was unlinked on the phone. Scan again; your settings are kept                                                                                                                                |
+| Chats show only a phone number                 | Business names load in batches after connecting. Senders without a verified or profile name keep the number                                                                                                       |
+| A message shows no text                        | It is a photo or sticker without a caption, or WhatsApp hides it on linked devices. Check it on your phone                                                                                                        |
+| Gemini reports that a model is not available   | Set `GEMINI_MODEL`, or the model in Settings, to one your Google account can use                                                                                                                                  |
+| `better-sqlite3` fails to install or load      | Use Node 22 or newer and run `npm ci` again                                                                                                                                                                       |
+| Port 3080 is in use                            | Change the **first** 3080 in the port line of `docker-compose.yml`, keeping `127.0.0.1`                                                                                                                           |
+| Forgot the dashboard password                  | Change it in `.env`, then run `docker compose up -d`                                                                                                                                                              |
 
 ## Known limitations
 
 - **Sender names.** WhatsApp identifies many senders by a private ID. The app maps it to the phone number and looks up the verified business name with the same read-only query WhatsApp Web uses (batches of 40, repeated weekly). Senders without a verified name show their own profile name or phone number.
-- **Marketing flag.** Chats that WhatsApp itself flags as marketing are proposed as *Likely* promotional even when their text is unavailable. They are never cleaned automatically on that flag alone, and chats with unreadable messages cannot be deleted, only archived.
-- **Saved-contact detection** depends on what WhatsApp syncs to linked devices. Names that come from history sync are treated as saved contacts unless they match the sender's verified business name. If a business chat shows as *Saved contact (protected)*, add a number rule (*Always archive promotions*) for it.
-- If your phone's *Keep chats archived* setting is off, WhatsApp un-archives a chat when a new message arrives. With Auto Archive on, WhatSpam re-archives it if the new message is promotional. Use **Keep** on a chat to stop this.
+- **Marketing flag.** Chats that WhatsApp itself flags as marketing are proposed as _Likely_ promotional even when their text is unavailable. They are never cleaned automatically on that flag alone, and chats with unreadable messages cannot be deleted, only archived.
+- **Saved-contact detection** depends on what WhatsApp syncs to linked devices. Names that come from history sync are treated as saved contacts unless they match the sender's verified business name. If a business chat shows as _Saved contact (protected)_, add a number rule (_Always archive promotions_) for it.
+- If your phone's _Keep chats archived_ setting is off, WhatsApp un-archives a chat when a new message arrives. With Auto Archive on, WhatSpam re-archives it if the new message is promotional. Use **Keep** on a chat to stop this.
 - Mute uses WhatsApp's "always" mute value (`-1`). Verify it in the live test.
 - Old history only contains what WhatsApp sends to a linked device.

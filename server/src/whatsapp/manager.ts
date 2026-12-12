@@ -25,6 +25,7 @@ import { extractContent } from './text.js'
 
 export type WaState = 'idle' | 'connecting' | 'qr' | 'open' | 'reconnecting' | 'logged_out'
 
+const FIRST_KEY_BATCH = 50
 const NAME_BATCH = 40
 const NAME_GAP_MS = 5_000
 const NAME_IDLE_MS = 60_000
@@ -145,6 +146,18 @@ export class WhatsAppManager implements WaOps {
       getMessage: async () => undefined,
     })
     this.sock = sock
+
+    // On a new login Baileys uploads 812 keys in one 40 KB frame. On some networks the connection drops
+    // during that frame, on every retry, and login never completes. Starting a small upload first makes
+    // Baileys wait for it instead of sending its own; WhatsApp asks for more keys when they run low.
+    if (auth.state.creds.firstUnuploadedPreKeyId === 1) {
+      sock.ws.on('CB:success', () => {
+        sock.uploadPreKeys(FIRST_KEY_BATCH).then(
+          () => logger.info({ keys: FIRST_KEY_BATCH }, 'uploaded first key batch'),
+          (e) => logger.warn({ err: e instanceof Error ? e.message : String(e) }, 'first key batch failed'),
+        )
+      })
+    }
 
     sock.ev.on('creds.update', () => void auth.saveCreds())
     sock.ev.process(async (events) => {
