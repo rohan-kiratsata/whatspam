@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-*
+.env
+auth/
+coverage/
+.DS_Store
+# Volume backups contain the WhatsApp session.
+*.tgz
+*.tar.gz

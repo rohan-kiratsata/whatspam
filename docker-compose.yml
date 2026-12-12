@@ -1,0 +1,24 @@
+services:
+  whatspam:
+    build: .
+    image: whatspam:latest
+    container_name: whatspam
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0   # inside the container; exposure is controlled by the port binding below
+      PORT: 3080
+      DATA_DIR: /app/data
+    ports:
+      # Bound to localhost on the host. Use an SSH tunnel for remote access.
+      - "127.0.0.1:3080:3080"
+    volumes:
+      - whatspam-data:/app/data   # SQLite DB + WhatsApp session (data/auth/)
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  whatspam-data:
