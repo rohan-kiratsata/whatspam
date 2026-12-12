@@ -4,9 +4,26 @@ A small personal tool. It links to your WhatsApp as a linked device, sorts chats
 
 Stack: Node 22 + TypeScript, [Baileys 7.1.1](https://github.com/WhiskeySockets/Baileys) (WhatsApp Web protocol, no browser), Express, SQLite (better-sqlite3), React + Vite + Tailwind, Docker Compose. Optional Gemini classification via `@google/genai`.
 
+![Inbox with chats sorted into categories](docs/screenshots/inbox.png)
+
+<details>
+<summary>More screenshots</summary>
+
+**Scan Inbox:** review the proposed chats before anything is archived.
+
+![Scan Inbox review window](docs/screenshots/scan.png)
+
+**Settings:** automation, deletion and AI are off by default.
+
+![Settings page](docs/screenshots/settings.png)
+
+</details>
+
+Screenshots use made-up sample data.
+
 ---
 
-**Contents:** [Disclaimer](#disclaimer) · [Local setup](#local-setup) · [Deploy to a server](#deploy-to-a-server) · [First-run workflow](#first-run-workflow) · [How classification works](#how-classification-works) · [AI classification](#ai-classification-optional) · [Data & security](#data--security) · [Troubleshooting](#troubleshooting) · [Known limitations](#known-limitations)
+**Contents:** [Disclaimer](#disclaimer) · [Local setup](#local-setup) · [Deploy to a server](#deploy-to-a-server) · [First-run workflow](#first-run-workflow) · [How classification works](#how-classification-works) · [AI classification](#ai-classification-optional) · [Data & security](#data--security) · [Troubleshooting](#troubleshooting) · [Known limitations](#known-limitations) · [License](#license)
 
 ---
 
@@ -256,3 +273,7 @@ Off by default. To enable it, set `GEMINI_API_KEY` in `.env` (or paste the key i
 - If your phone's _Keep chats archived_ setting is off, WhatsApp un-archives a chat when a new message arrives. With Auto Archive on, WhatSpam re-archives it if the new message is promotional. Use **Keep** on a chat to stop this.
 - Mute uses WhatsApp's "always" mute value (`-1`). Verify it in the live test.
 - Old history only contains what WhatsApp sends to a linked device.
+
+## License
+
+[MIT](LICENSE). Dependencies keep their own licences.

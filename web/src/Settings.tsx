@@ -137,12 +137,12 @@ function AiSection({ notify, onChanged }: { notify: Notify; onChanged: () => voi
         <div>
           <div className="font-medium text-zinc-800">Model</div>
           <div className="text-xs text-zinc-500 mb-1">Default: gemini-3.5-flash-lite (minimal thinking, JSON output).</div>
-          <div className="flex gap-2">
-            <select className={`${inputCls} flex-1`} value={isKnown ? model : '__custom'} onChange={(e) => e.target.value !== '__custom' && put({ model: e.target.value })}>
+          <div className="flex flex-wrap gap-2">
+            <select className={`${inputCls} w-full`} value={isKnown ? model : '__custom'} onChange={(e) => e.target.value !== '__custom' && put({ model: e.target.value })}>
               {info.models.map((m) => <option key={m} value={m}>{m}</option>)}
               <option value="__custom">{isKnown ? 'Custom…' : model}</option>
             </select>
-            <input className={`${inputCls} w-40`} placeholder="custom model id" value={customModel} onChange={(e) => setCustomModel(e.target.value)} />
+            <input className={`${inputCls} min-w-0 flex-1`} placeholder="custom model id" value={customModel} onChange={(e) => setCustomModel(e.target.value)} />
             <Button disabled={!customModel} onClick={async () => { await put({ model: customModel }); setCustomModel('') }}>Use</Button>
           </div>
         </div>
